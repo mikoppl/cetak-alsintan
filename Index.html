@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cetak Foto ALSINTAN</title>
+<style>
+  :root {
+    --hijau: #2d6a4f;
+    --hijau-muda: #52b788;
+    --krem: #f8f5f0;
+    --abu: #6b7280;
+    --gelap: #1a1a2e;
+    --border: #d1d5db;
+    --putih: #ffffff;
+    --merah: #dc2626;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--krem);
+    color: var(--gelap);
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: var(--hijau);
+    color: white;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  header .icon { font-size: 28px; }
+  header h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+  header p { font-size: 13px; opacity: 0.8; margin-top: 2px; }
+
+  /* ===== MAIN LAYOUT ===== */
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 20px;
+  }
+
+  /* ===== PANEL INPUT ===== */
+  .panel {
+    background: white;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    margin-bottom: 24px;
+  }
+  .panel h2 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--hijau);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Textarea bulk paste */
+  .bulk-area {
+    width: 100%;
+    min-height: 140px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-family: monospace;
+    resize: vertical;
+    color: var(--gelap);
+    transition: border-color 0.2s;
+    line-height: 1.7;
+  }
+  .bulk-area:focus {
+    outline: none;
+    border-color: var(--hijau-muda);
+    box-shadow: 0 0 0 3px rgba(82,183,136,0.15);
+  }
+  .bulk-hint {
+    font-size: 12px;
+    color: var(--abu);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  /* Tombol aksi */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.18s;
+  }
+  .btn-hijau { background: var(--hijau); color: white; }
+  .btn-hijau:hover { background: #1e4d38; transform: translateY(-1px); }
+  .btn-outline {
+    background: white;
+    color: var(--hijau);
+    border: 1.5px solid var(--hijau);
+  }
+  .btn-outline:hover { background: #f0faf5; }
+  .btn-merah { background: var(--merah); color: white; }
+  .btn-merah:hover { background: #b91c1c; }
+
+  /* ===== PREVIEW LIST ===== */
+  #link-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .link-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f9fafb;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+  .link-num {
+    min-width: 28px;
+    height: 28px;
+    background: var(--hijau);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .link-url {
+    flex: 1;
+    font-size: 12px;
+    color: var(--abu);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .link-status {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .status-ok { background: #dcfce7; color: #166534; }
+  .status-err { background: #fee2e2; color: #991b1b; }
+  .status-wait { background: #fef9c3; color: #854d0e; }
+
+  .btn-hapus-item {
+    background: none;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: color 0.15s;
+  }
+  .btn-hapus-item:hover { color: var(--merah); }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--abu);
+  }
+  .empty-state .icon-big { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ===== PRINT PREVIEW AREA ===== */
+  #preview-area { display: none; }
+  #preview-area.aktif { display: block; }
+
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .preview-thumb {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .preview-thumb img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    object-fit: cover;
+    display: block;
+  }
+  .preview-thumb .thumb-label {
+    padding: 8px 10px;
+    font-size: 12px;
+    color: var(--abu);
+    border-top: 1px solid var(--border);
+    font-weight: 600;
+  }
+
+  /* ===== PRINT STYLES ===== */
+  @media print {
+    body, html { background: white !important; }
+    header, .container > .panel, #preview-area { display: none !important; }
+    #print-doc { display: block !important; }
+  }
+
+  #print-doc { display: none; }
+
+  .print-page {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 15mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    page-break-after: always;
+    background: white;
+  }
+  .print-page img {
+    max-width: 180mm;
+    max-height: 267mm;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* ===== NOTIF ===== */
+  .notif {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--gelap);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.25s;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .notif.tampil {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .info-box {
+    background: #f0faf5;
+    border: 1.5px solid #a7f3d0;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #065f46;
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="icon">🖨️</div>
+  <div>
+    <h1>Cetak Foto ALSINTAN</h1>
+    <p>Tempelkan link Google Drive → cetak rapi satu foto per halaman</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Panel Input -->
+  <div class="panel">
+    <h2>📋 Tempelkan Link dari Spreadsheet</h2>
+
+    <div class="info-box">
+      💡 <strong>Cara pakai:</strong> Copy kolom link dari spreadsheet (bisa banyak sekaligus), lalu paste di bawah ini. Satu baris = satu foto. Link Google Drive format <code>/open?id=</code> atau <code>/file/d/</code> keduanya didukung.
+    </div>
+
+    <textarea class="bulk-area" id="bulk-input"
+      placeholder="Tempel link di sini, satu per baris. Contoh:&#10;https://drive.google.com/open?id=1mRW24tTaC...&#10;https://drive.google.com/file/d/1xYZ.../view&#10;https://drive.google.com/open?id=1abc123..."></textarea>
+
+    <p class="bulk-hint">✅ Mendukung format link Google Drive apapun &nbsp;·&nbsp; Kosongkan baris yang tidak perlu &nbsp;·&nbsp; Duplikat otomatis diabaikan</p>
+
+    <div class="btn-row">
+      <button class="btn btn-hijau" onclick="prosesLink()">⚡ Proses Link</button>
+      <button class="btn btn-outline" onclick="tambahContoh()">🔗 Contoh Link</button>
+      <button class="btn btn-merah" onclick="hapusSemua()">🗑️ Hapus Semua</button>
+    </div>
+  </div>
+
+  <!-- Daftar Link -->
+  <div class="panel" id="panel-list" style="display:none">
+    <h2>🖼️ Daftar Foto (<span id="jumlah-link">0</span> foto)</h2>
+    <div id="link-list"></div>
+    <div class="btn-row" style="margin-top:20px">
+      <button class="btn btn-hijau" onclick="cetakSemua()">🖨️ Cetak Semua Foto</button>
+      <button class="btn btn-outline" onclick="lihatPreview()">👁️ Lihat Preview</button>
+    </div>
+  </div>
+
+  <!-- Preview Thumbnail -->
+  <div class="panel" id="preview-area">
+    <h2>👁️ Preview Thumbnail</h2>
+    <p style="font-size:13px;color:var(--abu);margin-bottom:4px">Gambar di bawah hanya preview. Klik "Cetak Semua Foto" untuk hasil cetak penuh satu halaman per foto.</p>
+    <div class="preview-grid" id="preview-grid"></div>
+  </div>
+
+</div>
+
+<!-- Dokumen cetak tersembunyi -->
+<div id="print-doc"></div>
+
+<!-- Notif -->
+<div class="notif" id="notif"></div>
+
+<script>
+  let daftarLink = [];
+
+  // Konversi berbagai format Google Drive URL ke URL gambar langsung
+  function konversiDriveUrl(url) {
+    url = url.trim();
+    if (!url) return null;
+
+    let fileId = null;
+
+    // Format: /file/d/ID/view
+    const m1 = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (m1) fileId = m1[1];
+
+    // Format: open?id=ID
+    const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (!fileId && m2) fileId = m2[1];
+
+    // Format: /d/ID/
+    const m3 = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    if (!fileId && m3) fileId = m3[1];
+
+    if (!fileId) return null;
+
+    return {
+      id: fileId,
+      thumbnail: `https://drive.google.com/thumbnail?id=${fileId}&sz=w400`,
+      cetak: `https://drive.google.com/uc?export=view&id=${fileId}`,
+      asli: url
+    };
+  }
+
+  function prosesLink() {
+    const teks = document.getElementById('bulk-input').value;
+    const baris = teks.split('\n');
+    const baru = [];
+    const duplikat = new Set(daftarLink.map(d => d.id));
+
+    baris.forEach(b => {
+      const hasil = konversiDriveUrl(b);
+      if (hasil && !duplikat.has(hasil.id)) {
+        baru.push(hasil);
+        duplikat.add(hasil.id);
+      }
+    });
+
+    daftarLink = [...daftarLink, ...baru];
+    document.getElementById('bulk-input').value = '';
+    renderDaftarLink();
+    tampilNotif(`✅ ${baru.length} link berhasil ditambahkan`);
+  }
+
+  function renderDaftarLink() {
+    const panel = document.getElementById('panel-list');
+    const list = document.getElementById('link-list');
+    const jumlah = document.getElementById('jumlah-link');
+
+    if (daftarLink.length === 0) {
+      panel.style.display = 'none';
+      return;
+    }
+
+    panel.style.display = 'block';
+    jumlah.textContent = daftarLink.length;
+
+    list.innerHTML = daftarLink.map((d, i) => `
+      <div class="link-item" id="item-${i}">
+        <div class="link-num">${i + 1}</div>
+        <div class="link-url" title="${d.asli}">${d.asli}</div>
+        <span class="link-status status-wait" id="status-${i}">⏳ Belum dicek</span>
+        <button class="btn-hapus-item" onclick="hapusItem(${i})" title="Hapus">✕</button>
+      </div>
+    `).join('');
+  }
+
+  function hapusItem(i) {
+    daftarLink.splice(i, 1);
+    renderDaftarLink();
+    tampilNotif('🗑️ Link dihapus');
+  }
+
+  function hapusSemua() {
+    daftarLink = [];
+    document.getElementById('bulk-input').value = '';
+    document.getElementById('panel-list').style.display = 'none';
+    document.getElementById('preview-area').style.display = 'none';
+    tampilNotif('🗑️ Semua link dihapus');
+  }
+
+  function lihatPreview() {
+    const area = document.getElementById('preview-area');
+    const grid = document.getElementById('preview-grid');
+    area.style.display = 'block';
+
+    grid.innerHTML = daftarLink.map((d, i) => `
+      <div class="preview-thumb">
+        <img src="${d.thumbnail}" alt="Foto ${i+1}"
+          onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22267%22><rect width=%22200%22 height=%22267%22 fill=%22%23f3f4f6%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%236b7280%22 font-size=%2214%22>Tidak dapat dimuat</text></svg>'"
+          onload="tandaiOk(${i})"
+        >
+        <div class="thumb-label">📷 Foto ${i + 1}</div>
+      </div>
+    `).join('');
+
+    area.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function tandaiOk(i) {
+    const el = document.getElementById(`status-${i}`);
+    if (el) {
+      el.textContent = '✅ Siap';
+      el.className = 'link-status status-ok';
+    }
+  }
+
+  function cetakSemua() {
+    if (daftarLink.length === 0) {
+      tampilNotif('⚠️ Belum ada link foto');
+      return;
+    }
+
+    tampilNotif('⏳ Mempersiapkan halaman cetak...');
+
+    const printDoc = document.getElementById('print-doc');
+    printDoc.innerHTML = daftarLink.map((d, i) => `
+      <div class="print-page">
+        <img src="${d.cetak}" alt="Foto ${i+1}"
+          style="max-width:180mm;max-height:267mm;object-fit:contain;display:block;">
+      </div>
+    `).join('');
+
+    // Tampilkan print-doc, sembunyikan body lain, lalu print
+    const style = document.createElement('style');
+    style.id = 'print-override';
+    style.innerHTML = `
+      @media print {
+        body > *:not(#print-doc) { display: none !important; }
+        #print-doc { display: block !important; }
+        .print-page {
+          width: 210mm;
+          min-height: 297mm;
+          padding: 15mm;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          page-break-after: always;
+          background: white;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+
+    setTimeout(() => {
+      window.print();
+      // Bersihkan setelah print
+      setTimeout(() => {
+        const el = document.getElementById('print-override');
+        if (el) el.remove();
+      }, 1000);
+    }, 600);
+  }
+
+  function tambahContoh() {
+    document.getElementById('bulk-input').value =
+`https://drive.google.com/open?id=1mRW24tTaCF6rSGZYx_hTxtOClR0rdDnN
+https://drive.google.com/file/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs/view
+https://drive.google.com/open?id=1abc123def456ghi789jkl`;
+    tampilNotif('🔗 Contoh link ditambahkan');
+  }
+
+  function tampilNotif(pesan) {
+    const el = document.getElementById('notif');
+    el.textContent = pesan;
+    el.classList.add('tampil');
+    clearTimeout(window._notifTimer);
+    window._notifTimer = setTimeout(() => el.classList.remove('tampil'), 3000);
+  }
+</script>
+
+</body>
+</html>
